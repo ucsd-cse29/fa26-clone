@@ -4,7 +4,7 @@
 
 # People
 
-- [People](./people)
+- [People](./people/index.md)
 
 # Labs
 
