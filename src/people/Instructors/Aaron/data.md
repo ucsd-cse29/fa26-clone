@@ -1,7 +1,7 @@
 # <Aaron Schulman> 
 * Role: Thee Professor  
 * Team: Lecture 
-* Year at UCSD:  10th?
+* Year at UCSD:  11th
 
 ## Favorites
 Favorite CSE29 topic(s): Networking   
