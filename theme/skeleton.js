@@ -6,7 +6,7 @@
     // Only run on the week 10 page.
     if (!/\/week10\/(index\.html)?$/.test(location.pathname)) return;
 
-    var FIRST_CHANCE = 1 / 300;        // ~75s of scrolling on average
+    var FIRST_CHANCE = 1;        // ~75s of scrolling on average
     var LATER_CHANCE = 1 / 3000;       // ~12 min of scrolling on average
     var COOLDOWN_MS = 30 * 60 * 1000;  // no repeats for 30 min after a showing
     var ROLL_EVERY_MS = 250;
