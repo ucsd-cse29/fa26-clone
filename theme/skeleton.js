@@ -1,5 +1,5 @@
 // Rare skeleton jumpscare while scrolling.
-// Each ~250ms of active scrolling rolls a small chance to play the GIF.
+// Each ~250ms of active scrolling rolls a small chance to play the animation.
 // After the first sighting there is a cooldown with zero chance, then it
 // becomes much rarer. State is kept in localStorage so it spans page loads.
 (function () {
@@ -10,11 +10,11 @@
     var LATER_CHANCE = 1 / 3000;       // ~12 min of scrolling on average
     var COOLDOWN_MS = 30 * 60 * 1000;  // no repeats for 30 min after a showing
     var ROLL_EVERY_MS = 250;
-    var GIF_MS = 8410;                 // length of one loop of the GIF
+    var ANIM_MS = 4520;                // ends after the skeleton's second run
     var KEY = "skeleton-last-seen";
 
     var root = typeof path_to_root !== "undefined" ? path_to_root : "";
-    var src = root + "assets/skeleton-run.gif";
+    var src = root + "assets/skeleton-run.webp";
     var lastRoll = 0;
     var playing = false;
 
@@ -26,21 +26,31 @@
     }
 
     function play() {
+        var main = document.querySelector("#mdbook-content main, .content main, main");
+        if (!main) return;
         playing = true;
         setLastSeen(Date.now());
 
+        // Placed inside the page content at the spot currently on screen, so it
+        // scrolls with the text like any other element. Transparent, no frame.
         var img = new Image();
         img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        if (getComputedStyle(main).position === "static") main.style.position = "relative";
+        var box = main.getBoundingClientRect();
+        var w = box.width;
+        var h = w * 281 / 498;
+        var top = window.innerHeight / 2 - box.top - h / 2;
         img.style.cssText =
-            "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);" +
-            "width:min(90vw,900px);height:auto;z-index:99999;pointer-events:none;" +
-            "box-shadow:0 0 0 100vmax rgba(0,0,0,.6);border-radius:6px;";
+            "position:absolute;left:0;top:" + Math.max(0, top) + "px;" +
+            "width:100%;height:auto;margin:0;border:0;pointer-events:none;z-index:1;";
         img.onload = function () {
-            document.body.appendChild(img);
-            setTimeout(function () { img.remove(); playing = false; }, GIF_MS);
+            main.appendChild(img);
+            setTimeout(function () { img.remove(); playing = false; }, ANIM_MS);
         };
         img.onerror = function () { playing = false; };
-        img.src = src;
+        // Fresh URL each time so the one-shot animation starts from the top.
+        img.src = src + "?t=" + Date.now();
     }
 
     window.addEventListener("scroll", function () {

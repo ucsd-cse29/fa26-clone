@@ -5,6 +5,22 @@
 # People
 
 - [People](./people/index.md)
+    - [Aaron](./people/Instructors/Aaron/data.md)
+    - [Abijit](./people/TAs/Abijit/data.md)
+    - [Elena](./people/TAs/Elena/data.md)
+    - [Kevin](./people/TAs/Kevin/data.md)
+    - [Nathan](./people/TAs/Nathan/data.md)
+    - [Sarah](./people/TAs/Sarah/data.md)
+    - [Aidan](./people/Tutors/Aidan/data.md)
+    - [Andy](./people/Tutors/Andy/data.md)
+    - [Deven](./people/Tutors/Deven/data.md)
+    - [Gogo](./people/Tutors/Gogo/data.md)
+    - [Harsha](./people/Tutors/Harsha/data.md)
+    - [Jinchen](./people/Tutors/Jinchen/data.md)
+    - [Khoa](./people/Tutors/Khoa/data.md)
+    - [Kyra](./people/Tutors/Kyra/data.md)
+    - [Miles](./people/Tutors/Miles/data.md)
+    - [Sahil](./people/Tutors/Sahil/data.md)
 
 # Labs
 
