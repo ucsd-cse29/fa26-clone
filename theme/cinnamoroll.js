@@ -4,8 +4,10 @@
 // It stays until it is clicked. Clicking it opens the prize page and starts a
 // 5-minute cooldown before another one can appear.
 //
-// From the second appearance on, a recycling bin captioned "Kill cinamoroll?"
-// shows up in the opposite margin and Cinnamoroll says "Try dragging me".
+// Until it has been clicked once, Cinnamoroll says "Try clicking me!". Every
+// appearance after that first click, a recycling bin captioned "Kill
+// cinamoroll?" shows up in the opposite margin and Cinnamoroll says "Try
+// dragging me".
 // Clicking the bin opens its lid. Cinnamoroll can then be picked up and
 // thrown: it flies under gravity, bounces off the window edges and the bin,
 // and rolls along the bottom. Landing it in the open bin gets rid of it for
@@ -23,25 +25,26 @@
     var PAD = 12;             // min gap from the text and from the window edge
     var CAPTION_H = 34;       // room reserved above the bin for its caption
     var CAPTION_MAX_W = 120;  // widest a caption is allowed to get
-    var BIN_FROM_SHOWING = 2; // bin first appears on this appearance
     var BIN_TEST_MODE = true; // true: show the bin every time, for testing
 
     // Physics, in px and seconds.
-    var GRAVITY = 1700;
+    var GRAVITY = 2100;
     var AIR_DRAG = 0.04;      // fraction of speed lost per second in the air
-    var BOUNCE_WALL = 0.6;    // fraction of speed kept off the window sides
-    var BOUNCE_FLOOR = 0.45;  // ... off the bottom of the window
-    var BOUNCE_BIN = 0.5;     // ... off the bin
-    var ROLL_FRICTION = 2.2;  // how fast rolling along the floor slows down
-    var MAX_THROW = 5000;     // fastest a throw can start, px/s
-    var THROW_BOOST = 1.15;   // throws feel weak at exactly hand speed
+    var BOUNCE_WALL = 0.4;    // fraction of speed kept off the window sides
+    var BOUNCE_FLOOR = 0.25;  // ... off the bottom of the window
+    var BOUNCE_BIN = 0.3;     // ... off the bin
+    var ROLL_FRICTION = 3.5;  // how fast rolling along the floor slows down
+    var MAX_THROW = 2600;     // fastest a throw can start, px/s
+    var THROW_BOOST = 0.6;    // launch speed as a fraction of hand speed
+    var HEFT = 14;            // how tightly it follows the cursor while held;
+                              // lower = heavier, lags further behind
+    var SPIN = 0.25;          // spin on release, deg/s per px/s sideways
     var STILL_MS = 150;       // pointer this still before release = a drop
     var SUBSTEPS = 4;         // physics steps per frame, for stable collisions
     var CATCH = 8;            // px of slack either side of the bin's opening
     var DRAG_START = 5;       // px the pointer must move before it's a drag
 
     var KEY_CLICKED = "cinnamoroll-last-clicked";
-    var KEY_SEEN = "cinnamoroll-times-seen";
     var KEY_KILLED = "cinnamoroll-killed";
 
     var root = typeof path_to_root !== "undefined" ? path_to_root : "";
@@ -201,6 +204,8 @@
         var grabX = 0, grabY = 0, downX = 0, downY = 0;
         var samples = [];
         var vel = { x: 0, y: 0 };      // smoothed pointer velocity, px/s
+        var target = { x: 0, y: 0 };   // where the cursor wants it while held
+        var holdLast = 0;
         var boxes = null;
         var restFor = 0;
         var last = 0;
@@ -317,6 +322,21 @@
             requestAnimationFrame(frame);
         }
 
+        // While held, Cinnamoroll trails the cursor instead of sticking to
+        // it, easing toward it every frame, so it feels like it has weight.
+        function holdFrame(t) {
+            if (!dragging || !moved) return;
+            var dt = clamp((t - holdLast) / 1000, 0, 1 / 30);
+            holdLast = Math.max(holdLast, t);
+            var f = 1 - Math.exp(-HEFT * dt);
+            s.x += (target.x - s.x) * f;
+            s.y += (target.y - s.y) * f;
+            // Tilt toward the direction it's being swung, like a held object.
+            s.a += (clamp(vel.x * 0.01, -25, 25) - s.a) * f;
+            render();
+            requestAnimationFrame(holdFrame);
+        }
+
         btn.addEventListener("pointerdown", function (e) {
             if (done || e.button > 0) return;
             e.preventDefault();
@@ -339,10 +359,12 @@
                 btn.style.boxShadow = "0 10px 20px rgba(0,0,0,0.35)";
                 btn.style.cursor = "grabbing";
                 if (hint) { hint.style.opacity = "0"; }
+                holdLast = performance.now();
+                requestAnimationFrame(holdFrame);
             }
             var W = bounds();
-            s.x = clamp(e.clientX - grabX, W.l + R, W.r - R);
-            s.y = clamp(e.clientY - grabY, W.t + R, W.b - R);
+            target.x = clamp(e.clientX - grabX, W.l + R, W.r - R);
+            target.y = clamp(e.clientY - grabY, W.t + R, W.b - R);
             // Track how fast the hand is moving, smoothed so one jittery
             // event doesn't decide the throw.
             var prev = samples[samples.length - 1];
@@ -354,9 +376,6 @@
             }
             samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
             while (samples.length > 2 && e.timeStamp - samples[0].t > 80) samples.shift();
-            // Tilt toward the direction it's being swung, like a held object.
-            s.a += (clamp(vel.x * 0.012, -30, 30) - s.a) * 0.3;
-            render();
         });
 
         function release(e) {
@@ -382,7 +401,7 @@
             var speed = Math.hypot(vx, vy);
             if (speed > MAX_THROW) { vx *= MAX_THROW / speed; vy *= MAX_THROW / speed; }
             s.vx = vx; s.vy = vy;
-            s.w = s.vx * 0.4;
+            s.w = s.vx * SPIN;
             startPhysics();
         }
         btn.addEventListener("pointerup", release);
@@ -432,8 +451,9 @@
     function show() {
         var sides = freeMargins();
         if (!sides.length) return;
-        var seen = getNum(KEY_SEEN) + 1;
-        var wantBin = BIN_TEST_MODE || seen >= BIN_FROM_SHOWING;
+        // The first click (which sets KEY_CLICKED) unlocks the bin.
+        var clickedBefore = getNum(KEY_CLICKED) > 0;
+        var wantBin = BIN_TEST_MODE || clickedBefore;
 
         // Cinnamoroll gets a random side; the bin needs the other one. If only
         // one side has room this time, skip the bin (it'll show next time).
@@ -441,7 +461,8 @@
         var side = sides[i];
         var binSide = wantBin && sides.length === 2 ? sides[1 - i] : null;
 
-        var y = pickY(binSide ? CAPTION_H : 0);
+        // Room above for a caption: the bin's, or Cinnamoroll's own hint.
+        var y = pickY(CAPTION_H);
         if (y === null) return;
         var x = rand(side.left, side.right - SIZE);
         showing = true;
@@ -468,18 +489,19 @@
 
         var b = binSide ? makeBin(binSide, y) : null;
         var hint = null, throwable = null;
-        if (b) {
-            // "Try dragging me" sits above Cinnamoroll, centered on it.
-            var hw = CAPTION_MAX_W;
-            var hx = x + R - hw / 2;
-            hint = makeCaption("Try dragging me");
+        var hintText = b ? "Try dragging me" : (!clickedBefore ? "Try clicking me!" : null);
+        if (hintText) {
+            // The hint sits above Cinnamoroll, centered on it.
+            hint = makeCaption(hintText);
             hint.style.position = "fixed";
-            hint.style.left = hx + "px";
+            hint.style.left = (x + R - CAPTION_MAX_W / 2) + "px";
             hint.style.top = (y - CAPTION_H) + "px";
-            hint.style.width = hw + "px";
+            hint.style.width = CAPTION_MAX_W + "px";
             hint.style.zIndex = "999";
             hint.style.opacity = "0";
             hint.style.transition = "opacity " + FADE_MS + "ms ease";
+        }
+        if (b) {
             btn.style.cursor = "grab";
             throwable = makeThrowable(btn, hint, b, x, y, function (s) {
                 finishKill(btn, hint, b, s);
@@ -497,7 +519,6 @@
         });
 
         img.onload = function () {
-            setNum(KEY_SEEN, seen);
             // Attached to <html> so mdBook's wrappers can't break position:fixed,
             // and so the active theme's colors still apply.
             var html = document.documentElement;
