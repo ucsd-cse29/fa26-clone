@@ -16,64 +16,63 @@ Checking password hashes....
 Reticulating splines...
 ````
 
-# UCSD CSE29 FA26 Syllabus and Logistics
+# CSE 29 Very Real Syllabus and accurate logistics
 
 [Aaron Schulman (Shalev)](https://cseweb.ucsd.edu/~schulman) (Instructor)
 
-CSE 29 introduces you to the broad field of systems programming, including 1)
-the basics of how programs execute on a computer, 2) programming in C with
-direct access to memory and system calls, 3) software tools to manage and
-interact with code and programs. All very cool stuff that makes every programmer
-better!
+This guy -> ![Aaron](./assets/Aaron_Happy.png)
+
+Did you know the sign outside his office reads "Brofessor"? so accurate.
+
+CSE 29 introduces you to the broad field of making computers do things, including 1)
+the basics of how the computer does the thing, 2) how you can tell the computer to do a thing, 3) tools to make life making computers do things much easier, like debugging and version histories. All very cool stuff that makes every programmer better! You're gonna learn stuff!
 
 # <a name="basics"></a> Basics
 
 - Lecture:
-  - Mon/Wed/Fri 3:00-3:50pm, Warren Lecture Hall 2001
-- Discussion:
-  - Wednesday 6:00-6:50pm, Galbraith Hall 242
-- Labs: Tuesdays (check your schedule!). Either B240 or B250 in the [CSE building](https://map.concept3d.com/?id=1005#!m/164780?share)
+  - 2-3pm on the third saturday of every other month, The *Mechanical Engineering* Building Machine Shop
+- yap session:
+  - Friday 3-4pm, outside on that grassy part by WLH 2001
+- Labs: Fridays (check your schedule!). Either B260 or B270 in the [CSE building](https://map.concept3d.com/?id=1005#!m/164780?share)
 - Exams:
-  - Weeks 4, 8, and 10: During your regularly-scheduled lab time
-  - Finals week: In CSE labs, scheduling instructions coming soon!
+  - Weeks 3, 6, and 9: Absolutely not in lab.
+  - Field Trip Week 9!
 - Professor office hours (these are the standard times but check the calendar below for changes!)
-  - Wednesday 1:00-2:00pm CSE B270/tables outside labs (CSE29 students only)
-  - Thursday 2:30-3:30pm, CSE 3206 (advising focused, open to all students)
-- Office Hours: Refer to calendar
+  - Monday at 7am but there needs to be 29 cse 29 students by 7:10 or it gets immediately cancelled
+  - Thursday 2:30-3:30pm, CSE 3206 (life advide, open to all students looking for Aaron)
+- Office Hours: Refer to calendar that has the office hours on it
 - Q&A forum: [Piazza](https://piazza.com/class/muexxx2uta25up/)
 - PrairieLearn: [https://us.prairielearn.com](https://us.prairielearn.com)
-- Textbook/readings: [Dive Into Systems](https://diveintosystems.org/book/), plus additional readings we will assign
-  - Free: [MIT Missing Semester](https://missing.csail.mit.edu/)
-  - Not free but pretty cheap: [Julia Evans Zines](https://wizardzines.com/), especially [The Pocket Guide to Debugging](https://wizardzines.com/zines/debugging-guide/)
+- Textbook/readings: I actually cannot read.
 - Reference Sheets: [Google Doc](https://docs.google.com/document/d/1LbkMiVf9-d0Z21Xok-SUiLKItvoMmdYS0ADqMC_fsTI/edit?usp=sharing)
 - Lecture Review Template (for late submissions): [Review Template](./lec/review_template.pdf)
 
-# Office Hours Calendar
+# Oh calendar, oh calendar, how lovely are thy hours.
 
 <iframe src="https://calendar.google.com/calendar/embed?src=c_643187aaae9e2fe6d679252feac45be32d15d47c921187e452f7817e5b1b8f59%40group.calendar.google.com&ctz=America%2FLos_Angeles" style="border:solid 1px #777" width="800" height="600" frameborder="0" scrolling="no"></iframe>
 
 ## Schedule
-- **Week 9 – OS**
+- **Week 9 – How does a computer operate? part 2 (OS)**
     - Monday
       - [Lecture](lec/11-23-os/29-fa26-los.pdf)
       - [Review Questions Answers](lec_rq_answers/20261123-rq-answers.txt)
     - Wednesday
-      - [Discussion](disc/week9/cse29-discussion-week-9.pdf)
+      - [yap session](disc/week9/cse29-discussion-week-9.pdf)
     - Friday
       - [Thanksgiving Break]
-- **Week 8 – Networking**
+- **Week 8 – How do multiple computers communicate? (Networking)**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/11-17-net/29-fa26-lnet.pdf)
       - [Review Questions Answers](lec_rq_answers/20261117-rq-answers.txt)
     - Wednesday
       - Code: [http-server.c](lec/11-18-netimpl/http-server.c), [http-server.h](lec/11-18-netimpl/http-server.h), [string-server1.c](lec/11-18-netimpl/string-server1.c), [string-server2.c](lec/11-18-netimpl/string-server2.c)
-      - [Discussion](disc/week8/cse-29-discussion-week-8.pdf) (Code: [http-server.c](disc/week8/http-server.c), [http-server.h](disc/week8/http-server.h), [number-server.c](disc/week8/number-server.c)) 
+      - [yap session](disc/week8/cse-29-discussion-week-8.pdf) (Code: [http-server.c](disc/week8/http-server.c), [http-server.h](disc/week8/http-server.h), [number-server.c](disc/week8/number-server.c)) 
     - Friday
       - Code: [string-server3.c](lec/11-20-netimpl2/string-server3.c), [string-server4.c](lec/11-20-netimpl2/string-server4.c)
       - [Review Questions Answers](lec_rq_answers/20261120-rq-answers.txt)
 
-- **Week 7 – Dynamic Memory Allocation**
+- **Week 7 – How can a computer store things of various and vague sizes? (Dynamic Memory Allocation)**
   - **Lecture Materials**
     - Monday
       - Code: [mm.c](lec/11-09-mallocimpl2/mm.c)
@@ -83,17 +82,17 @@ better!
     - Friday 
       - [Review Questions Answers](lec_rq_answers/20261113-rq-answers.txt)
 
-- **Week 6 – OS Concepts**
+- **Week 6 – How does a computer operate? part 1**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/11-02-procs/29-fa26-l18.pdf)
       - [Review Questions Answers](lec_rq_answers/20261102-rq-answers.txt)
     - Wednesday
       - [Lecture](lec/11-04-mallocimpl/29-fa26-l19.pdf)
-      - [Discussion](disc/week6/CSE%2029%20Discussion%20Week%206.pdf) (Code: [01_sizeof.c](disc/week6/01_sizeof.c), [02_sizeof.c](disc/week6/02_sizeof.c), [parallel.sh](disc/week6/parallel.sh), [spinner.sh](disc/week6/spinner.sh))
+      - [yap session](disc/week6/CSE%2029%20discussion%20Week%206.pdf) (Code: [01_sizeof.c](disc/week6/01_sizeof.c), [02_sizeof.c](disc/week6/02_sizeof.c), [parallel.sh](disc/week6/parallel.sh), [spinner.sh](disc/week6/spinner.sh))
       - [Review Questions Answers](lec_rq_answers/20261105-rq-answers.pdf)
 
-- **Week 5 – Structs and Malloc**
+- **Week 5 – How memory is really just grains of rice on a table that you look at funny and how to claim the grains(bytes) as your own **
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/10-26-structs/29-fa26-l12.pdf)
@@ -101,7 +100,7 @@ better!
       - [Review Questions Answers](lec_rq_answers/20261026-rq-answers.txt)
     - Wednesday
       - Code: [varstr.c](lec/10-28-mallocstruct/varstr.c)
-      - [Discussion](disc/week5/week-5-discussion-slides.pdf) (Code: [01_copy_struct.c](disc/week5/01_copy_struct.c), [02_struct.c](disc/week5/02_struct.c), [03_decay.c](disc/week5/03_decay.c))
+      - [yap session](disc/week5/week-5-discussion-slides.pdf) (Code: [01_copy_struct.c](disc/week5/01_copy_struct.c), [02_struct.c](disc/week5/02_struct.c), [03_decay.c](disc/week5/03_decay.c))
       - Code: [Review Questions](lec/10-28-mallocstruct/reviewq.txt)
       - [Review Questions Answers](lec_rq_answers/20261028-rq-answers.txt)
     - Friday
@@ -109,7 +108,7 @@ better!
       - Code: [Review Questions](lec/10-30-free/reviewq.txt)
       - [Review Questions Answers](lec_rq_answers/20261030-rq-answers.txt)
 
-- **Week 4 – System Calls**
+- **Week 4 – How to tell the computer to do more stuff**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/10-19-malloc/29-fa26-l10.pdf)
@@ -118,13 +117,13 @@ better!
     - Wednesday
       - Code: [strtok.c](lec/10-21-strtok-shell/strtok.c)
       - Code: [shell.c](lec/10-21-strtok-shell/shell.c)
-      - [Discussion](disc/week4/week-4-discussion-slides.pdf)
+      - [yap session](disc/week4/week-4-discussion-slides.pdf)
     - Friday
       - Code: [shell.c](lec/10-23-fork-exec/shell.c)
       - Code: [vm.c](lec/10-23-fork-exec/vm.c)
       - [Review Questions Answers](lec_rq_answers/20261023-rq-answers.txt)
 
-- **Week 3 – Pointers**
+- **Week 3 – No not here, over there. No, not there &here we are.**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/10-12-pointers/29-fa26-l7.pdf)
@@ -134,14 +133,14 @@ better!
       - [Lecture](lec/10-14-array-hash/29-fa26-l8.pdf)
       - Code: [hash.c](lec/10-14-array-hash/hash.c)
       - [Review Questions Answers](lec_rq_answers/20261014-rq-answers.pdf)
-      - [Discussion](disc/week3/week-3-discussion-slides.pdf) (Code: [sizeof.c](disc/week3/sizeof.c))
+      - [yap session](disc/week3/week-3-discussion-slides.pdf) (Code: [sizeof.c](disc/week3/sizeof.c))
     - Friday
       - [Lecture](lec/10-16-stack/29-fa26-l9.pdf)
       - Code: [stack_demo.c](lec/10-16-stack/stack_demo.c)
       - Code: [vector_sum.c](lec/10-16-stack/vector_sum.c)
       - [Review Questions Answers](lec_rq_answers/20261016-rq-answers.pdf)
 
-- **Week 2 – UTF-8 and Shell**
+- **Week 2 – How computers store text but also how you run anything in the terminal ever.**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/10-05-utf8analyzer/29-fa26-l4.pdf)
@@ -151,14 +150,14 @@ better!
       - Review Questions: [REVIEW.txt](lec/10-07-remote-arrays/REVIEW.txt)
       - Code: [arrays.c](lec/10-07-remote-arrays/arrays.c), [webserver.c](lec/10-07-remote-arrays/webserver.c)
       - [Review Questions Answers](lec_rq_answers/20261007-rq-answers.pdf)
-      - [Discussion](disc/week2/week-2-discussion-slides.pdf) (Code: [utf8analyzer.c](disc/week2/utf8analyzer.c))
+      - [yap session](disc/week2/week-2-discussion-slides.pdf) (Code: [utf8analyzer.c](disc/week2/utf8analyzer.c))
     - Friday
       - [Lecture](lec/10-09-integers/29-fa26-l6.pdf)
       - Code: [integers.c](lec/10-09-integers/integers.c)
       - [Review Questions Answers](lec_rq_answers/20261009-rq-answers.pdf)
 
 
-- **Week 1 – Binary, Printing, and Strings**
+- **Week 1 – How to make words appear on a string and what's really going on in the magical sand box (the computer)**
   - **Lecture Materials**
     - Monday
       - [Lecture](lec/09-28-cstrings/29-fa26-l1.pdf)
@@ -168,13 +167,13 @@ better!
       - [Lecture](lec/09-30-utf8/29-fa26-l2.pdf)
       - Code: [inspect.c](lec/09-30-utf8/inspect.c)
       - [Review Questions Answers](lec_rq_answers/20260930-rq-answers.pdf)
-      - [Discussion](disc/week1/week-1-discussion-slides.pdf)
+      - [yap session](disc/week1/week-1-discussion-slides.pdf)
     - Friday 
       - [Lecture](lec/10-02-utf8v2/29-fa26-l3.pdf)
       - Code: [uppercase.c](lec/10-02-utf8v2/uppercase.c)
       - Code: [is_multibyte.c](lec/10-02-utf8v2/is_multibyte.c)
 
-- **Week 0 – Welcome, Strings and Bitwise Representations**
+- **Week 0 – Welcome, text is all 1s and 0s like the movies**
   - **Lecture Materials**
     - Friday
       - [Lecture](lec/09-25-welcome/29-fa26-l0.pdf)
@@ -193,10 +192,9 @@ There are three main parts of the course: **Assignments**, **Exams**, and
 The course has 5 **assignments** that involve programming and writing. For each
 there will be:
 
-- A **problem set** that has practice problems related to the assignment
-- A **programming project** where you create a program that does something
-  interesting and that we automatically test
-- **Design questions** about the programming project
+- A **problem set** that has practice problems that are lego bricks you can use later
+- A **programming project** it is now later and you're gonna make an actual thing that could be used.
+- **Design questions** you answer questions about the project you just did
 
 **Grading**: There are 6 points available for each assignment.
 
@@ -215,10 +213,10 @@ in each component on a resubmit.
 This is also the only late policy for assignments. Unsubmitted assignments are
 initially given a **0**, and can get a maximum of **3** points on resubmission.
 
-## Exams
+## Examinations of your newfound big-brainedness
 
 There will be 3 exams during the quarter and retake and make-up opportunities in finals
-week. The 3 exams will be held during labs in weeks 4, 8, and 10. We will provide a schedule
+week. The 3 exams will *tragically* be held during labs in weeks 4, 8, and 10. We will provide a schedule
 for finals week where you can come in for retakes and makeups.
 
 No study aids or devices are allowed to be used during the exams.
@@ -248,7 +246,7 @@ it if it didn't).
 Learning (in college) is in part, a social process. Your engagement with it
 forms part of your grade for the class.
 
-### Lecture (Social Learning)
+### Lecture (Social Learning) #teamWorkMakestheDreamWork
 
 Lectures are designed to introduce you to concepts, show how experts in systems design approach
 problems, and give you a chance to ask questions about content, connect course
@@ -264,6 +262,8 @@ credit:
   along with lecture content. Don't think of them as quizzes, rather as an
   engagement check. You can discuss these with your classmates, and they are
   graded on completeness rather than correctness.
+- And a second piece of paper. Where did it come from? where did it go?
+  No I was asking you. No what is the second paper I don't know.
 
 We say these will happen in “most” lectures because sometimes we may skip
 one or both for various timing or logistics reasons.
@@ -283,36 +283,36 @@ regardless of whether you turned one in during class. So:
 
 All resubmissions must be before the next lecture to count, with no exceptions.
 
-### Labs (Social Learning)
+### The best part of the classs (Social Learning) 
 
-The course's lab component meets for 2 hours. In each lab you'll switch between
-working on your own, working in pairs, and participating in group discussions
+The course'sbest part of the class component meets for 2 hours. In each best part of the class you'll switch between
+working on your own, working in pairs, and participating in group yap sessions
 about your approach, lessons learned, programming problems, and so on.
 
-The lab sessions and groups will be led by TAs and tutors, who will note your
-participation in these discussions for credit. Note that you must
+The best part of the class sessions and groups will be led by TAs and tutors, who will note your
+participation in these yap sessions for credit. Note that you must
 **participate**, not merely **attend**, for credit.
 
-**Grading**: For each lab there are 4 possible points to earn:
+**Grading**: For each best part of the class there are 4 possible points to earn:
 
 - **1** for being present
 - **2** for being an active, professional, productive participant while present
-- **1** for submitting and/or getting work checked off that was done in lab
+- **1** for submitting and/or getting work checked off that was done in best part of the class
 
-If you miss lab, you can earn the submission/check-off point by submitting the
-check off work **before the next Monday (day before the labs) at 11am**, but cannot earn the 3
-points related to participation. There is no way to make up a lab beyond this
+If you miss the best part of the class, you can earn the submission/check-off point by submitting the
+check off work **before the next Monday (day before the best part of the classs) at 11am**, but cannot earn the 3
+points related to participation. There is no way to make up a best part of the class beyond this
 1 point, even for illness, travel, or emergencies. Our preference would be to
-require all 10 labs for an A, and have some kind of excused absences. However,
+require all 10 best part of the classs for an A, and have some kind of excused absences. However,
 tracking excused absences doesn't really scale, so this policy is how we handle
 it.
 
-### Discussions (Social Learning)
+### Yap Sessions
 
-There are discussions on Wednesday, led by the course staff, for
+There are yap sessions on Wednesday, led by the course staff, for
 going over problem set problems and the programming assignments.
 
-**Grading**: Attendance is taken, and attending discussion gives 1 social
+**Grading**: Attendance is taken, and attending yap session gives 1 social
 learning point.
 
 ## Grading
@@ -354,6 +354,8 @@ than the grades they earned.
 # Policies and Perspective
 
 ## CSE29, Large Language Models, and You
+
+### Hey so maybe don't.
 
 Evidence suggests that experts can generate (some kinds of) programs more
 quickly with the assistance of large language models. But, they did not
@@ -419,9 +421,9 @@ attention of others with a similar mindset.
 
 ## Assignments and Academic Integrity
 
-You can use code that we provide or that your group develops in lab as part of
+You can use code that we provide or that your group develops in best part of the class as part of
 your assignment. If you use code that you developed with other students (whether
-in lab or outside it), got from Piazza, or got from the internet, say which
+in best part of the class or outside it), got from Piazza, or got from the internet, say which
 students you worked with and a sentence or two about what you did together in
 `CREDITS.txt`. All of the _writing_ in assignments (e.g. in open-ended written
 questions) must be your own.
@@ -452,7 +454,7 @@ one that others see. It is a violation of academic integrity to communicate
 with anyone other than the official proctors during the exam, or to use devices
 other than the ones you are using to complete the exam.
 
-## Lab and Professionalism
+## best part of the class and Professionalism
 
 Lab work will be highly collaborative, and designed to encourage communication
 between students. Some of the activities will have you talk to other students,
@@ -501,34 +503,34 @@ policy](https://cse.ucsd.edu/undergraduate/spring-2025-undergraduate-course-upda
 We can't make accurate predictions about chances of getting into the course
 from a specific waitlist position, or control that process as instructors.
 
-**Can I attend a lab section other than the one I'm enrolled in?**
+**Can I attend a best part of the class section other than the one I'm enrolled in?**
 
-No, please do not try to do this. The lab sections have limited seating and are
+No, please do not try to do this. The best part of the class sections have limited seating and are
 full. We cannot accommodate switching.
 
 **How can I switch sections?**
 
 You have to drop and re-add (which may involve getting [back on] the waitlist). Sorry.
 
-**Can I leave lab early if I'm done or have a conflict?**
+**Can I leave best part of the class early if I'm done or have a conflict?**
 
-The labs are designed to not be things you can “finish”. Labs have plenty of
+The best part of the classs are designed to not be things you can “finish”. best part of the classs have plenty of
 extension and exploration activities at the end for you to try out, discuss,
 and help one another with. Co-located time with other folks learning the same
 things is precious and what courses are for. Also, if you need an extrinsic
 motivation, you won't get credit for participation if you don't stay, and
 participate, the whole time. We can often accommodate one-off exceptions – if
 you have a particular day where you need to leave early, it's a good idea to be
-extra-engaged in your participation so your lab leader can give you
+extra-engaged in your participation so your best part of the class leader can give you
 participation credit before you leave.
 
-**Do I have to come to lab?**
+**Do I have to come to best part of the class?**
 
 Yes, see grading above.
 
-**I missed lab, what should I do?**
+**I missed best part of the class, what should I do?**
 
-The lab page will have instructions on how to submit the make-up, which can get
+The best part of the class page will have instructions on how to submit the make-up, which can get
 you 1 (of 4 possible) points.
 
 **I missed my exam time, what should I do?**
