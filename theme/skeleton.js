@@ -1,14 +1,13 @@
 // Rare skeleton jumpscare while scrolling.
 // Each ~250ms of active scrolling rolls a small chance to play the animation.
-// After the first sighting there is a cooldown with zero chance, then it
-// becomes much rarer. State is kept in localStorage so it spans page loads.
+// After each sighting there is a 10-minute cooldown with zero chance, then
+// the same chance applies again. State is kept in localStorage so it spans page loads.
 (function () {
     // Only run on the week 10 page.
     if (!/\/week10\/(index\.html)?$/.test(location.pathname)) return;
 
-    var FIRST_CHANCE = 1;        // ~75s of scrolling on average
-    var LATER_CHANCE = 1 / 3000;       // ~12 min of scrolling on average
-    var COOLDOWN_MS = 30 * 60 * 1000;  // no repeats for 30 min after a showing
+    var CHANCE = 1 / 300;              // per scroll check: ~75s of scrolling on average
+    var COOLDOWN_MS = 10 * 60 * 1000;  // never shows for 10 min after a showing
     var ROLL_EVERY_MS = 250;
     var RUN_MS = 2260;                 // one right-to-left pass inside the animation
     var CROSS_MS = 1000;               // time to cross the screen
@@ -85,12 +84,7 @@
         if (playing || now - lastRoll < ROLL_EVERY_MS) return;
         lastRoll = now;
 
-        var lastSeen = getLastSeen();
-        var chance;
-        if (!lastSeen) chance = FIRST_CHANCE;
-        else if (now - lastSeen < COOLDOWN_MS) return;
-        else chance = LATER_CHANCE;
-
-        if (Math.random() < chance) play();
+        if (now - getLastSeen() < COOLDOWN_MS) return;
+        if (Math.random() < CHANCE) play();
     }, { passive: true });
 })();

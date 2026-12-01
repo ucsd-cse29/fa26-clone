@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>You won!</title>
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 16px;
+            box-sizing: border-box;
+            background: #eaf6ff;
+            color: #2b4a6f;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            text-align: center;
+        }
+        h1 { margin: 0; font-size: clamp(28px, 6vw, 48px); }
+        img { width: min(280px, 70vw); border-radius: 16px; }
+        .candy { font-size: 64px; line-height: 1; }
+    </style>
+</head>
+<body>
+    <img src="assets/cinnamoroll-sanrio.gif" alt="Cinnamoroll dancing">
+    <h1>Yay! You won a piece of candy</h1>
+    <div class="candy" aria-hidden="true">🍬</div>
+</body>
+</html>
