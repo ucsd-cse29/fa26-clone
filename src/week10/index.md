@@ -181,7 +181,8 @@ If you are at a loss on what to do, consider:
 * a page on something you enjoy (some sport or hobby)
 * incorporate back buttons on your pages to get back to your `index.md` or otherwise
 
-If you would like any inspiration, Elena has provided her [15L reports repo](https://monip1.github.io/cse15l-lab-reports/), which serves as an example of what is possible with the handful of tools you have learned (mostly links and pictures) throughout the course of the quarter's worth of 15L labs and one lockdown-induced late night session of possible insanity in about week 3 of said quarter.
+If you would like any inspiration, Elena has provided her [15L reports repo](https://monip1.github.io/cse15l-lab-reports/), which serves as an example of what is possible with the handful of tools you have learned (mostly links and pictures) throughout the course of the quarter's worth of 15L labs and one lockdown-induced late night session of possible insanity in about week 3 of said quarter.  
+Sarah has also provided this site <https://sbalatbat.github.io/cse170-fa26-labs/src/magic.html> as an example of cool things you can do with websites: its repo can be found here <https://github.com/sbalatbat/cse170-fa26-labs/> 
 
 <div class="gradescope">
 
