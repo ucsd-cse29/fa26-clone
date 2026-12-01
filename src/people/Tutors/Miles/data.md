@@ -1,7 +1,7 @@
 # who?
 Name: Miles  
-Role: checkoff guy
-Team: Logistics
+Role: checkoff guy  
+Team: Logistics  
 Year at UCSD: ~~3~~ 4  
 
 ## fun 📠
