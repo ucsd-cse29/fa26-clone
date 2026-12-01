@@ -5,8 +5,8 @@
 // 5-minute cooldown before another one can appear.
 //
 // Until it has been clicked once, Cinnamoroll says "Try clicking me!". Every
-// appearance after that first click, a recycling bin captioned "Kill
-// cinamoroll?" shows up in the opposite margin and Cinnamoroll says "Try
+// appearance after that first click, a recycling bin captioned "Open
+// me" shows up in the opposite margin and Cinnamoroll says "Try
 // dragging me".
 // Clicking the bin opens its lid. Cinnamoroll can then be picked up and
 // thrown: it flies under gravity, bounces off the window edges and the bin,
@@ -153,11 +153,11 @@
             "z-index:999;opacity:0;transition:opacity " + FADE_MS + "ms ease;" +
             "color:var(--fg, #000);pointer-events:none;";
 
-        var caption = makeCaption("Kill cinamoroll?");
+        var caption = makeCaption("Open me");
 
         var bin = document.createElement("button");
         bin.type = "button";
-        bin.title = "Kill cinamoroll?";
+        bin.title = "Open me";
         bin.setAttribute("aria-label", "Open the recycling bin");
         bin.setAttribute("aria-pressed", "false");
         bin.style.cssText =
