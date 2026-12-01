@@ -27,13 +27,15 @@
     var BIN_TEST_MODE = true; // true: show the bin every time, for testing
 
     // Physics, in px and seconds.
-    var GRAVITY = 2600;
-    var AIR_DRAG = 0.25;      // fraction of speed lost per second in the air
+    var GRAVITY = 1700;
+    var AIR_DRAG = 0.04;      // fraction of speed lost per second in the air
     var BOUNCE_WALL = 0.6;    // fraction of speed kept off the window sides
     var BOUNCE_FLOOR = 0.45;  // ... off the bottom of the window
     var BOUNCE_BIN = 0.5;     // ... off the bin
     var ROLL_FRICTION = 2.2;  // how fast rolling along the floor slows down
-    var MAX_THROW = 4500;     // fastest a throw can start, px/s
+    var MAX_THROW = 5000;     // fastest a throw can start, px/s
+    var THROW_BOOST = 1.15;   // throws feel weak at exactly hand speed
+    var STILL_MS = 150;       // pointer this still before release = a drop
     var SUBSTEPS = 4;         // physics steps per frame, for stable collisions
     var CATCH = 8;            // px of slack either side of the bin's opening
     var DRAG_START = 5;       // px the pointer must move before it's a drag
@@ -198,6 +200,7 @@
         var dragging = false, moved = false, running = false, done = false;
         var grabX = 0, grabY = 0, downX = 0, downY = 0;
         var samples = [];
+        var vel = { x: 0, y: 0 };      // smoothed pointer velocity, px/s
         var boxes = null;
         var restFor = 0;
         var last = 0;
@@ -293,8 +296,10 @@
 
         function frame(t) {
             if (!running) return;
-            var dt = Math.min((t - last) / 1000, 1 / 30);
-            last = t;
+            // The frame's timestamp can be a touch earlier than the moment
+            // physics started; never step backwards.
+            var dt = clamp((t - last) / 1000, 0, 1 / 30);
+            last = Math.max(last, t);
             var h = dt / SUBSTEPS, result = null;
             for (var i = 0; i < SUBSTEPS && !result; i++) result = step(h);
             render();
@@ -322,6 +327,7 @@
             downX = e.clientX; downY = e.clientY;
             grabX = e.clientX - s.x; grabY = e.clientY - s.y;
             samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
+            vel.x = vel.y = 0;
         });
 
         btn.addEventListener("pointermove", function (e) {
@@ -337,12 +343,19 @@
             var W = bounds();
             s.x = clamp(e.clientX - grabX, W.l + R, W.r - R);
             s.y = clamp(e.clientY - grabY, W.t + R, W.b - R);
+            // Track how fast the hand is moving, smoothed so one jittery
+            // event doesn't decide the throw.
+            var prev = samples[samples.length - 1];
+            var mdt = (e.timeStamp - prev.t) / 1000;
+            if (mdt > 0.001) {
+                var k = clamp(mdt / 0.04, 0.2, 1);
+                vel.x += ((e.clientX - prev.x) / mdt - vel.x) * k;
+                vel.y += ((e.clientY - prev.y) / mdt - vel.y) * k;
+            }
             samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
-            while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+            while (samples.length > 2 && e.timeStamp - samples[0].t > 80) samples.shift();
             // Tilt toward the direction it's being swung, like a held object.
-            var first = samples[0], span = Math.max(1, e.timeStamp - first.t);
-            var swing = (e.clientX - first.x) / span * 1000;
-            s.a += (clamp(swing * 0.012, -30, 30) - s.a) * 0.3;
+            s.a += (clamp(vel.x * 0.012, -30, 30) - s.a) * 0.3;
             render();
         });
 
@@ -353,18 +366,22 @@
             s.lift = 1;
             btn.style.boxShadow = "";
             btn.style.cursor = "grab";
-            // Throw velocity from the last ~100ms of pointer movement.
+            // Keep the hand's momentum: launch at the speed it was moving over
+            // the last ~80ms (or the smoothed speed, whichever is faster, so
+            // easing off right at release doesn't kill the throw). Only a
+            // pointer held still before letting go counts as a plain drop.
             var first = samples[0], lastS = samples[samples.length - 1];
             var span = (lastS.t - first.t) / 1000;
-            var stale = e.timeStamp - lastS.t > 80;  // held still before letting go
-            if (span > 0 && !stale) {
-                s.vx = (lastS.x - first.x) / span;
-                s.vy = (lastS.y - first.y) / span;
-                var speed = Math.hypot(s.vx, s.vy);
-                if (speed > MAX_THROW) { s.vx *= MAX_THROW / speed; s.vy *= MAX_THROW / speed; }
-            } else {
-                s.vx = s.vy = 0;
+            var vx = vel.x, vy = vel.y;
+            if (span > 0.005) {
+                var wx = (lastS.x - first.x) / span, wy = (lastS.y - first.y) / span;
+                if (Math.hypot(wx, wy) > Math.hypot(vx, vy)) { vx = wx; vy = wy; }
             }
+            if (e.timeStamp - lastS.t > STILL_MS) vx = vy = 0;
+            vx *= THROW_BOOST; vy *= THROW_BOOST;
+            var speed = Math.hypot(vx, vy);
+            if (speed > MAX_THROW) { vx *= MAX_THROW / speed; vy *= MAX_THROW / speed; }
+            s.vx = vx; s.vy = vy;
             s.w = s.vx * 0.4;
             startPhysics();
         }
@@ -452,9 +469,9 @@
         var b = binSide ? makeBin(binSide, y) : null;
         var hint = null, throwable = null;
         if (b) {
-            // "Try dragging me" sits above Cinnamoroll, kept inside its margin.
-            var hw = Math.max(SIZE, Math.min(CAPTION_MAX_W, side.right - side.left));
-            var hx = clamp(x + R - hw / 2, side.left, side.right - hw);
+            // "Try dragging me" sits above Cinnamoroll, centered on it.
+            var hw = CAPTION_MAX_W;
+            var hx = x + R - hw / 2;
             hint = makeCaption("Try dragging me");
             hint.style.position = "fixed";
             hint.style.left = hx + "px";
