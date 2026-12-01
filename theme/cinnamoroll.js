@@ -16,7 +16,7 @@
     // Only run on the week 10 page, alongside the skeleton.
     if (!/\/week10\/(index\.html)?$/.test(location.pathname)) return;
 
-    var CHANCE = 1;           // per check: ~40s on the page on average
+    var CHANCE = 1 / 40;      // per check: ~40s on the page on average
     var CHECK_EVERY_MS = 1000;
     var COOLDOWN_MS = 5 * 60 * 1000;  // no new one for 5 min after a click
     var FADE_MS = 400;
