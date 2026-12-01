@@ -2,6 +2,7 @@
 * Role: TA  
 * Team: Labs!
 * Year at UCSD: 6 (2nd year Masters)
+* OOOOOO you're back here again are you? If you haven't found the string of easter eggs produced by sleep-deprived Elena at 3am you should follow [this link](https://monip1.github.io/cse15l-lab-reports/) and explore
 
 ## Favorites
 Favorite CSE29 topic: malloc and free  

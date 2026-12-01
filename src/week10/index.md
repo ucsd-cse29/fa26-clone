@@ -50,8 +50,10 @@ from our computer to Github)
 
 # Part 1: git, Github, and Github Pages Overview
 
-{: .warning}
+<div class="warning">
+
 This lab has many images and sometimes there is quite little text between said images, so be careful not to skip things between images. (switching to dark mode via the toggle switch in the bottom left may help)
+</div>
 
 Having a professional portfolio website for yourself can be useful in many, many ways. It's a useful URL to put at the top of your resume/CV where potential employers can learn more about you.  Lots of great work in CS is published only on someone's personal page, or is at least most accessible there.  Most CS faculty have such a page ([just](https://roseyu.com/) [a few](https://cseweb.ucsd.edu/~tzli/) [examples](http://kvaccaro.com/) [from new](https://cseweb.ucsd.edu/~voelker/?_gl=1*16ygpul*_gcl_au*MTAzOTA5ODc5My4xNzc3NDg4MDMy*_ga*MTYyMzM2NTA5NS4xNzY1MjQ3Nzc1*_ga_PWJGRGMV0T*czE3ODAwOTAzMDYkbzM3JGcwJHQxNzgwMDkwMzA2JGo2MCRsMCRoMA..) CSE faculty), for example.
 
@@ -256,10 +258,10 @@ labs and lectures on this computer.
 
 
 ## Codespaces
-{: .no_toc}
+
 
 ### *Alternative way of working with a GitHub repository*
-{: .no_toc}
+
 There is an alternative way of working with our repository, and we *highly recommend* you try working with GitHub Codespaces (which comes with the GitHub Student Developer Pack)! More documentation is available [here](https://docs.github.com/en/codespaces). It is an online Integrated Development Environment that allows us to work with our code directly online! 
 
 **Important Note:** Make sure you apply for your Github Student Account in order to get access to the codespaces. 

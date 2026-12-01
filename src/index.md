@@ -285,7 +285,7 @@ All resubmissions must be before the next lecture to count, with no exceptions.
 
 ### The best part of the classs (Social Learning) 
 
-The course'sbest part of the class component meets for 2 hours. In each best part of the class you'll switch between
+The course's best part of the class component meets for 2 hours. In each best part of the class you'll switch between
 working on your own, working in pairs, and participating in group yap sessions
 about your approach, lessons learned, programming problems, and so on.
 
