@@ -185,7 +185,12 @@ If you would like any inspiration, Elena has provided her [15L reports repo](htt
 
 <div class="gradescope">
 
-Submit the link to your website to gradescope.
+Submit the link to your website to gradescope. You should have at least 3 of the following:
+* 1 link
+* 1 image
+* Something bold, italicized, or underlined.
+* Something fun or cool. A feature which envokes a "haha" or a "ooooo nice" will do.
+
 </div>
 
 # Next Steps
