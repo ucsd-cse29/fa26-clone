@@ -125,7 +125,7 @@ Something interesting that can now be done is many files can be added. If you re
 
 <div class="note">
 
-Adding `.md` to the end of that <https://monip1.github.io/cse29-fun/people/TAs/Elena/data.md> will allow you to see the raw text of said file.
+On some sites, adding `.md` to the end of that url will allow you to see the raw text of said file. Take this example: <https://monip1.github.io/cse29-fun/people/TAs/Elena/data> and make it <https://monip1.github.io/cse29-fun/people/TAs/Elena/data.md>, for example.
 </div>
 
 <div class="exercise">
