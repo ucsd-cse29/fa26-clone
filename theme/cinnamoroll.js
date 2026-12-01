@@ -25,7 +25,10 @@
     var PAD = 12;             // min gap from the text and from the window edge
     var CAPTION_H = 34;       // room reserved above the bin for its caption
     var CAPTION_MAX_W = 120;  // widest a caption is allowed to get
-    var BIN_TEST_MODE = true; // true: show the bin every time, for testing
+    var BIN_TEST_MODE = false; // true: show the bin every time, for testing
+    // After the first click, the drag-and-bin version is guaranteed to show
+    // by this long after that click (as long as the lab page is open then).
+    var DRAG_BY_MS = 14 * 60 * 1000;
 
     // Physics, in px and seconds.
     var GRAVITY = 2100;
@@ -46,6 +49,7 @@
 
     var KEY_CLICKED = "cinnamoroll-last-clicked";
     var KEY_KILLED = "cinnamoroll-killed";
+    var KEY_DRAG_SHOWN = "cinnamoroll-drag-shown";
 
     var root = typeof path_to_root !== "undefined" ? path_to_root : "";
     var GIFS = [
@@ -525,6 +529,7 @@
             html.appendChild(btn);
             if (b) html.appendChild(b.wrap);
             if (hint) html.appendChild(hint);
+            if (b) setNum(KEY_DRAG_SHOWN, 1);
             // Fade in, then stay put until clicked.
             requestAnimationFrame(function () {
                 btn.style.opacity = "1";
@@ -539,7 +544,13 @@
     var timer = setInterval(function () {
         if (getNum(KEY_KILLED)) { clearInterval(timer); return; }
         if (showing || document.hidden) return;
-        if (Date.now() - getNum(KEY_CLICKED) < COOLDOWN_MS) return;
-        if (Math.random() < CHANCE) show();
+        var clicked = getNum(KEY_CLICKED);
+        var sinceClick = Date.now() - clicked;
+        if (sinceClick < COOLDOWN_MS) return;
+        // The first click has happened but the drag version hasn't shown
+        // yet, and time's nearly up: show it now instead of rolling, so it
+        // lands within 15 minutes of that click.
+        var overdue = clicked > 0 && !getNum(KEY_DRAG_SHOWN) && sinceClick >= DRAG_BY_MS;
+        if (overdue || Math.random() < CHANCE) show();
     }, CHECK_EVERY_MS);
 })();
