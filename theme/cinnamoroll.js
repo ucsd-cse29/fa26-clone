@@ -5,9 +5,11 @@
 // 5-minute cooldown before another one can appear.
 //
 // From the second appearance on, a recycling bin captioned "Kill cinamoroll?"
-// shows up in the opposite margin. Clicking the bin tosses Cinnamoroll into it
-// and Cinnamoroll never appears again. All state lives in localStorage so it
-// spans page loads.
+// shows up in the opposite margin and Cinnamoroll says "Try dragging me".
+// Clicking the bin opens its lid. Cinnamoroll can then be picked up and
+// thrown: it flies under gravity, bounces off the window edges and the bin,
+// and rolls along the bottom. Landing it in the open bin gets rid of it for
+// good. All state lives in localStorage so it spans page loads.
 (function () {
     // Only run on the week 10 page, alongside the skeleton.
     if (!/\/week10\/(index\.html)?$/.test(location.pathname)) return;
@@ -17,11 +19,24 @@
     var COOLDOWN_MS = 5 * 60 * 1000;  // no new one for 5 min after a click
     var FADE_MS = 400;
     var SIZE = 44;            // px, square
+    var R = SIZE / 2;         // Cinnamoroll is treated as a circle this big
     var PAD = 12;             // min gap from the text and from the window edge
     var CAPTION_H = 34;       // room reserved above the bin for its caption
-    var BIN_MAX_W = 120;      // widest the caption is allowed to get
+    var CAPTION_MAX_W = 120;  // widest a caption is allowed to get
     var BIN_FROM_SHOWING = 2; // bin first appears on this appearance
     var BIN_TEST_MODE = true; // true: show the bin every time, for testing
+
+    // Physics, in px and seconds.
+    var GRAVITY = 2600;
+    var AIR_DRAG = 0.25;      // fraction of speed lost per second in the air
+    var BOUNCE_WALL = 0.6;    // fraction of speed kept off the window sides
+    var BOUNCE_FLOOR = 0.45;  // ... off the bottom of the window
+    var BOUNCE_BIN = 0.5;     // ... off the bin
+    var ROLL_FRICTION = 2.2;  // how fast rolling along the floor slows down
+    var MAX_THROW = 4500;     // fastest a throw can start, px/s
+    var SUBSTEPS = 4;         // physics steps per frame, for stable collisions
+    var CATCH = 8;            // px of slack either side of the bin's opening
+    var DRAG_START = 5;       // px the pointer must move before it's a drag
 
     var KEY_CLICKED = "cinnamoroll-last-clicked";
     var KEY_SEEN = "cinnamoroll-times-seen";
@@ -48,6 +63,7 @@
     if (getNum(KEY_KILLED)) return;
 
     function rand(min, max) { return min + Math.random() * (max - min); }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
     // The empty margins beside <main> that are wide enough for the gif, each
     // as {left, right} in viewport px. Empty if the window is too narrow or
@@ -89,13 +105,29 @@
         location.replace(PRIZE);
     }
 
+    // Small caption text. --fg/--bg come from whichever mdBook theme is active
+    // (light, rust, coal, navy, ayu), so it always contrasts with the page,
+    // and the halo in the background color keeps it legible over anything.
+    function makeCaption(text) {
+        var el = document.createElement("div");
+        el.textContent = text;
+        el.style.cssText =
+            "height:" + CAPTION_H + "px;display:flex;align-items:flex-end;justify-content:center;" +
+            "padding-bottom:3px;box-sizing:border-box;text-align:center;" +
+            "font:600 11px/1.15 'Open Sans', system-ui, sans-serif;" +
+            "color:var(--fg, #000);text-shadow:0 0 3px var(--bg, #fff), 0 0 3px var(--bg, #fff);" +
+            "pointer-events:none;user-select:none;";
+        return el;
+    }
+
     // A small recycling bin drawn in the page's text color, so it reads on
     // every mdBook theme. The lid is its own group so it can flip open.
     var BIN_SVG =
         '<svg viewBox="0 0 44 44" width="' + SIZE + '" height="' + SIZE + '" aria-hidden="true" ' +
         'style="display:block;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;' +
         'stroke-linecap:round;stroke-linejoin:round;">' +
-        '<g class="cinna-lid" style="transform-box:fill-box;transform-origin:0% 100%;">' +
+        '<g class="cinna-lid" style="transform-box:fill-box;transform-origin:0% 100%;' +
+        'transition:transform 220ms cubic-bezier(.3,1.6,.6,1);">' +
         '<path d="M9 11h26"/><path d="M18 11V7.5h8V11"/></g>' +
         '<path d="M11.5 15h21l-2 23h-17z" style="fill:rgba(76,175,80,0.28);"/>' +
         // Three chasing arrows: the recycling mark.
@@ -106,7 +138,7 @@
         '</svg>';
 
     function makeBin(side, y) {
-        var w = Math.max(SIZE, Math.min(BIN_MAX_W, side.right - side.left));
+        var w = Math.max(SIZE, Math.min(CAPTION_MAX_W, side.right - side.left));
         var x = rand(side.left, side.right - w);
 
         var wrap = document.createElement("div");
@@ -114,71 +146,265 @@
             "position:fixed;left:" + x + "px;top:" + (y - CAPTION_H) + "px;width:" + w + "px;" +
             "display:flex;flex-direction:column;align-items:center;justify-content:flex-end;" +
             "z-index:999;opacity:0;transition:opacity " + FADE_MS + "ms ease;" +
-            "color:var(--fg, #000);";
+            "color:var(--fg, #000);pointer-events:none;";
 
-        var caption = document.createElement("div");
-        caption.textContent = "Kill cinamoroll?";
-        // --fg/--bg come from whichever mdBook theme is active (light, rust,
-        // coal, navy, ayu), so the text always contrasts with the page. The
-        // halo in the background color keeps it legible over anything behind.
-        caption.style.cssText =
-            "height:" + CAPTION_H + "px;display:flex;align-items:flex-end;justify-content:center;" +
-            "padding-bottom:3px;box-sizing:border-box;text-align:center;" +
-            "font:600 11px/1.15 'Open Sans', system-ui, sans-serif;" +
-            "color:var(--fg, #000);text-shadow:0 0 3px var(--bg, #fff), 0 0 3px var(--bg, #fff);";
+        var caption = makeCaption("Kill cinamoroll?");
 
         var bin = document.createElement("button");
         bin.type = "button";
         bin.title = "Kill cinamoroll?";
-        bin.setAttribute("aria-label", "Yes, kill cinamoroll");
+        bin.setAttribute("aria-label", "Open the recycling bin");
+        bin.setAttribute("aria-pressed", "false");
         bin.style.cssText =
             "width:" + SIZE + "px;height:" + SIZE + "px;padding:0;margin:0;border:0;" +
-            "background:none;color:inherit;cursor:pointer;flex:none;";
+            "background:none;color:inherit;cursor:pointer;flex:none;pointer-events:auto;";
         bin.innerHTML = BIN_SVG;
+
+        var lid = bin.querySelector(".cinna-lid");
+        var b = { wrap: wrap, caption: caption, bin: bin, lid: lid, open: false };
+        // Clicking the bin flips the lid open (or shut again).
+        bin.addEventListener("click", function () {
+            b.open = !b.open;
+            lid.style.transform = b.open ? "rotate(-50deg)" : "";
+            bin.setAttribute("aria-pressed", String(b.open));
+        });
 
         wrap.appendChild(caption);
         wrap.appendChild(bin);
-        return { wrap: wrap, caption: caption, bin: bin };
+        return b;
     }
 
-    // Arc Cinnamoroll over into the bin, spinning and shrinking, then close
-    // the lid with a little wobble and mark it gone for good.
-    function toss(btn, b) {
+    // Collision boxes for the bin in viewport px, read from where it sits on
+    // screen. With the lid shut the top is the lid; with it open the top of
+    // the body is an opening Cinnamoroll can drop through.
+    function binBoxes(b) {
+        var r = b.bin.getBoundingClientRect();
+        var s = r.width / 44;  // SVG units to px
+        return {
+            body: { l: r.left + 11.5 * s, r: r.left + 32.5 * s, t: r.top + 15 * s, b: r.top + 38 * s },
+            shut: { l: r.left + 9 * s, r: r.left + 35 * s, t: r.top + 7.5 * s, b: r.top + 38 * s }
+        };
+    }
+
+    // Lets Cinnamoroll be picked up and thrown, with a small physics engine
+    // driving it after release. Calls onCaught once it lands in the open bin.
+    function makeThrowable(btn, hint, b, startX, startY, onCaught) {
+        var s = {
+            x: startX + R, y: startY + R,  // center
+            vx: 0, vy: 0,
+            a: 0, w: 0,                    // angle and spin, degrees and deg/s
+            lift: 1                        // scale while held
+        };
+        var dragging = false, moved = false, running = false, done = false;
+        var grabX = 0, grabY = 0, downX = 0, downY = 0;
+        var samples = [];
+        var boxes = null;
+        var restFor = 0;
+        var last = 0;
+
+        function render() {
+            btn.style.transform =
+                "translate(" + (s.x - R) + "px," + (s.y - R) + "px) " +
+                "rotate(" + s.a + "deg) scale(" + s.lift + ")";
+        }
+        render();
+
+        function bounds() {
+            return { l: 0, r: document.documentElement.clientWidth, t: 0, b: window.innerHeight };
+        }
+
+        // Circle against a box: push out along the contact normal, reflect
+        // the normal part of the velocity, and turn some of the sliding into
+        // spin so it looks like it grips and rolls.
+        function collideBox(box, bounce) {
+            var px = clamp(s.x, box.l, box.r), py = clamp(s.y, box.t, box.b);
+            var dx = s.x - px, dy = s.y - py;
+            var d2 = dx * dx + dy * dy;
+            if (d2 >= R * R) return false;
+            var nx, ny, d = Math.sqrt(d2);
+            if (d === 0) { nx = 0; ny = -1; } else { nx = dx / d; ny = dy / d; }
+            s.x += nx * (R - d);
+            s.y += ny * (R - d);
+            var vn = s.vx * nx + s.vy * ny;
+            if (vn < 0) {
+                s.vx -= (1 + bounce) * vn * nx;
+                s.vy -= (1 + bounce) * vn * ny;
+                var tx = -ny, ty = nx;
+                var vt = s.vx * tx + s.vy * ty;
+                s.vx -= vt * 0.15 * tx;
+                s.vy -= vt * 0.15 * ty;
+                s.w = (vt / R) * (180 / Math.PI);
+            }
+            return ny < -0.7;  // resting on top of it
+        }
+
+        function step(dt) {
+            var W = bounds();
+            var onGround = false;
+
+            s.vy += GRAVITY * dt;
+            var drag = Math.max(0, 1 - AIR_DRAG * dt);
+            s.vx *= drag;
+            s.vy *= drag;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.a += s.w * dt;
+
+            // Into the bin: falling, over the opening, bottom reaching the rim.
+            if (b.open && s.vy > 0 &&
+                s.x > boxes.body.l - CATCH && s.x < boxes.body.r + CATCH &&
+                s.y <= boxes.body.t && s.y + R >= boxes.body.t) {
+                return "caught";
+            }
+            if (collideBox(b.open ? boxes.body : boxes.shut, BOUNCE_BIN)) onGround = true;
+
+            if (s.y + R > W.b) {
+                s.y = W.b - R;
+                if (s.vy > 0) s.vy = -s.vy * BOUNCE_FLOOR;
+                if (Math.abs(s.vy) < 60) s.vy = 0;
+                onGround = true;
+            }
+            if (s.y - R < W.t) {
+                s.y = W.t + R;
+                if (s.vy < 0) s.vy = -s.vy * BOUNCE_WALL;
+            }
+            if (s.x - R < W.l) {
+                s.x = W.l + R;
+                if (s.vx < 0) { s.vx = -s.vx * BOUNCE_WALL; s.w *= -0.6; }
+            }
+            if (s.x + R > W.r) {
+                s.x = W.r - R;
+                if (s.vx > 0) { s.vx = -s.vx * BOUNCE_WALL; s.w *= -0.6; }
+            }
+
+            if (onGround) {
+                // Rolling: friction bleeds off speed and the spin matches
+                // the distance covered, so it doesn't skate.
+                s.vx *= Math.exp(-ROLL_FRICTION * dt);
+                s.w = (s.vx / R) * (180 / Math.PI);
+            } else {
+                s.w *= Math.exp(-0.3 * dt);
+            }
+
+            var still = onGround && Math.abs(s.vx) < 6 && Math.abs(s.vy) < 6;
+            restFor = still ? restFor + dt : 0;
+            return restFor > 0.3 ? "asleep" : null;
+        }
+
+        function frame(t) {
+            if (!running) return;
+            var dt = Math.min((t - last) / 1000, 1 / 30);
+            last = t;
+            var h = dt / SUBSTEPS, result = null;
+            for (var i = 0; i < SUBSTEPS && !result; i++) result = step(h);
+            render();
+            if (result === "caught") { running = false; done = true; onCaught(s); return; }
+            if (result === "asleep") { running = false; s.vx = s.vy = s.w = 0; return; }
+            requestAnimationFrame(frame);
+        }
+
+        function startPhysics() {
+            boxes = binBoxes(b);
+            restFor = 0;
+            if (running) return;
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(frame);
+        }
+
+        btn.addEventListener("pointerdown", function (e) {
+            if (done || e.button > 0) return;
+            e.preventDefault();
+            btn.setPointerCapture(e.pointerId);
+            running = false;           // catch it mid-air
+            dragging = true;
+            moved = false;
+            downX = e.clientX; downY = e.clientY;
+            grabX = e.clientX - s.x; grabY = e.clientY - s.y;
+            samples = [{ t: e.timeStamp, x: e.clientX, y: e.clientY }];
+        });
+
+        btn.addEventListener("pointermove", function (e) {
+            if (!dragging) return;
+            if (!moved) {
+                if (Math.hypot(e.clientX - downX, e.clientY - downY) < DRAG_START) return;
+                moved = true;
+                s.lift = 1.15;
+                btn.style.boxShadow = "0 10px 20px rgba(0,0,0,0.35)";
+                btn.style.cursor = "grabbing";
+                if (hint) { hint.style.opacity = "0"; }
+            }
+            var W = bounds();
+            s.x = clamp(e.clientX - grabX, W.l + R, W.r - R);
+            s.y = clamp(e.clientY - grabY, W.t + R, W.b - R);
+            samples.push({ t: e.timeStamp, x: e.clientX, y: e.clientY });
+            while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
+            // Tilt toward the direction it's being swung, like a held object.
+            var first = samples[0], span = Math.max(1, e.timeStamp - first.t);
+            var swing = (e.clientX - first.x) / span * 1000;
+            s.a += (clamp(swing * 0.012, -30, 30) - s.a) * 0.3;
+            render();
+        });
+
+        function release(e) {
+            if (!dragging) return;
+            dragging = false;
+            if (!moved) return;        // a plain click; the click handler takes it
+            s.lift = 1;
+            btn.style.boxShadow = "";
+            btn.style.cursor = "grab";
+            // Throw velocity from the last ~100ms of pointer movement.
+            var first = samples[0], lastS = samples[samples.length - 1];
+            var span = (lastS.t - first.t) / 1000;
+            var stale = e.timeStamp - lastS.t > 80;  // held still before letting go
+            if (span > 0 && !stale) {
+                s.vx = (lastS.x - first.x) / span;
+                s.vy = (lastS.y - first.y) / span;
+                var speed = Math.hypot(s.vx, s.vy);
+                if (speed > MAX_THROW) { s.vx *= MAX_THROW / speed; s.vy *= MAX_THROW / speed; }
+            } else {
+                s.vx = s.vy = 0;
+            }
+            s.w = s.vx * 0.4;
+            startPhysics();
+        }
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointercancel", release);
+
+        return {
+            // True if the last press was a drag, so the click that follows
+            // shouldn't count as claiming the prize.
+            wasDrag: function () { var m = moved; moved = false; return m; }
+        };
+    }
+
+    // Cinnamoroll has gone in the bin: shrink it down inside, snap the lid
+    // shut, wobble, say goodbye, and never show it again.
+    function finishKill(btn, hint, b, s) {
         setNum(KEY_KILLED, 1);
         btn.style.pointerEvents = "none";
-        b.wrap.style.pointerEvents = "none";
+        btn.style.boxShadow = "";
+        btn.style.zIndex = "998";      // behind the bin, so it drops inside
+        if (hint) hint.remove();
+        var boxes = binBoxes(b);
+        var cx = (boxes.body.l + boxes.body.r) / 2;
+        var sink = btn.animate([
+            { transform: btn.style.transform },
+            { transform: "translate(" + (cx - R) + "px," + (boxes.body.t - R + 6) + "px) rotate(" + (s.a + 90) + "deg) scale(0.4)", offset: 0.5 },
+            { transform: "translate(" + (cx - R) + "px," + (boxes.body.t - R + 18) + "px) rotate(" + (s.a + 160) + "deg) scale(0.15)", opacity: 0 }
+        ], { duration: 380, easing: "ease-in", fill: "forwards" });
 
-        var from = btn.getBoundingClientRect();
-        var to = b.bin.getBoundingClientRect();
-        var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-        var dy = (to.top + to.height * 0.3) - (from.top + from.height / 2);
-        var lift = Math.min(160, 60 + Math.abs(dx) * 0.15);
-
-        var lid = b.bin.querySelector(".cinna-lid");
-        lid.animate(
-            [{ transform: "rotate(0)" }, { transform: "rotate(-40deg)" }],
-            { duration: 200, easing: "ease-out", fill: "forwards" }
-        );
-
-        var flight = btn.animate([
-            { transform: "translate(0,0) rotate(0) scale(1)" },
-            { transform: "translate(" + dx / 2 + "px," + (Math.min(0, dy) / 2 - lift) + "px) rotate(360deg) scale(0.85)", offset: 0.45 },
-            { transform: "translate(" + dx + "px," + dy + "px) rotate(720deg) scale(0.35)", opacity: 1, offset: 0.9 },
-            { transform: "translate(" + dx + "px," + (dy + 10) + "px) rotate(740deg) scale(0.2)", opacity: 0 }
-        ], { duration: 1000, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
-
-        flight.onfinish = function () {
+        sink.onfinish = function () {
             btn.remove();
-            lid.animate(
-                [{ transform: "rotate(-40deg)" }, { transform: "rotate(0)" }],
-                { duration: 160, easing: "ease-in", fill: "forwards" }
-            );
+            b.open = false;
+            b.lid.style.transform = "";
             b.bin.animate([
                 { transform: "rotate(0)" }, { transform: "rotate(-9deg)" },
                 { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" },
                 { transform: "rotate(0)" }
-            ], { duration: 450, delay: 140, easing: "ease-out" });
+            ], { duration: 450, delay: 160, easing: "ease-out" });
             b.caption.textContent = "Goodbye, cinamoroll";
+            b.bin.disabled = true;
             setTimeout(function () {
                 b.wrap.style.opacity = "0";
                 setTimeout(function () { b.wrap.remove(); }, FADE_MS);
@@ -206,15 +432,17 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.setAttribute("aria-label", "Cinnamoroll");
+        // Placed with transform (left/top stay 0) so the physics can move it.
         btn.style.cssText =
-            "position:fixed;left:" + x + "px;top:" + y + "px;" +
+            "position:fixed;left:0;top:0;transform:translate(" + x + "px," + y + "px);" +
             "width:" + SIZE + "px;height:" + SIZE + "px;padding:0;margin:0;" +
             "border:0;background:none;cursor:pointer;overflow:hidden;" +
-            "border-radius:4px;z-index:1000;opacity:0;" +
-            "transition:opacity " + FADE_MS + "ms ease;";
+            "border-radius:4px;z-index:1000;opacity:0;touch-action:none;user-select:none;" +
+            "transition:opacity " + FADE_MS + "ms ease,box-shadow 150ms ease;";
 
         var img = new Image();
         img.alt = "";
+        img.draggable = false;
         // object-fit:cover crops the rectangular gif to a centered square.
         img.style.cssText =
             "display:block;width:100%;height:100%;max-width:none;" +
@@ -222,26 +450,48 @@
         btn.appendChild(img);
 
         var b = binSide ? makeBin(binSide, y) : null;
+        var hint = null, throwable = null;
+        if (b) {
+            // "Try dragging me" sits above Cinnamoroll, kept inside its margin.
+            var hw = Math.max(SIZE, Math.min(CAPTION_MAX_W, side.right - side.left));
+            var hx = clamp(x + R - hw / 2, side.left, side.right - hw);
+            hint = makeCaption("Try dragging me");
+            hint.style.position = "fixed";
+            hint.style.left = hx + "px";
+            hint.style.top = (y - CAPTION_H) + "px";
+            hint.style.width = hw + "px";
+            hint.style.zIndex = "999";
+            hint.style.opacity = "0";
+            hint.style.transition = "opacity " + FADE_MS + "ms ease";
+            btn.style.cursor = "grab";
+            throwable = makeThrowable(btn, hint, b, x, y, function (s) {
+                finishKill(btn, hint, b, s);
+            });
+        }
 
         btn.addEventListener("click", function () {
+            if (throwable && throwable.wasDrag()) return;
             setNum(KEY_CLICKED, Date.now());
             btn.remove();
             if (b) b.wrap.remove();
+            if (hint) hint.remove();
             showing = false;
             claimPrize();
         });
-        if (b) b.bin.addEventListener("click", function () { toss(btn, b); });
 
         img.onload = function () {
             setNum(KEY_SEEN, seen);
             // Attached to <html> so mdBook's wrappers can't break position:fixed,
             // and so the active theme's colors still apply.
-            document.documentElement.appendChild(btn);
-            if (b) document.documentElement.appendChild(b.wrap);
+            var html = document.documentElement;
+            html.appendChild(btn);
+            if (b) html.appendChild(b.wrap);
+            if (hint) html.appendChild(hint);
             // Fade in, then stay put until clicked.
             requestAnimationFrame(function () {
                 btn.style.opacity = "1";
                 if (b) b.wrap.style.opacity = "1";
+                if (hint) hint.style.opacity = "1";
             });
         };
         img.onerror = function () { showing = false; };
