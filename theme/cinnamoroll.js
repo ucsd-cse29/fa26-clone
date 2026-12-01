@@ -54,12 +54,19 @@
     }
 
     function claimPrize() {
-        // noopener so the prize tab can't reach back into this one.
-        window.open(PRIZE, "_blank", "noopener");
-        // Browsers only let a script close a tab it opened itself, or a tab
-        // with no back history. If this one was reached by a link the close
-        // is silently ignored and the student just lands on the new tab.
+        // Browsers only let a script close a tab that a script opened, or a
+        // tab with no back history. Try it: if the browser agrees,
+        // window.closed flips to true right away, and the prize opens in a new
+        // tab as this one goes away.
         window.close();
+        if (window.closed) {
+            window.open(PRIZE, "_blank", "noopener");
+            return;
+        }
+        // The browser refused (the usual case when the student clicked a link
+        // to get here). Turn this tab into the prize page instead, and use
+        // replace() so the Back button can't bring the lab back either.
+        location.replace(PRIZE);
     }
 
     function show() {
