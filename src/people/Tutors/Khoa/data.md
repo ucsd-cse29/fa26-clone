@@ -5,7 +5,7 @@
 
 ## Favorites
 Favorite CSE29 topic: UTF-8 
-Favorite UCSD class: ECE 101
+Favorite UCSD class: CSE 140, Miles can agree with me
 
 Favorite food: *Vietnamese broken rice*  
 Favorite drink: **Coke Zero**  

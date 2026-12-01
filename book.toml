@@ -6,7 +6,7 @@ title = "UCSD CSE29 Fall 2026"
 
 [output.html]
 additional-css = ["theme/no-numbers.css", "theme/custom.css"]
-additional-js = ["theme/skeleton.js", "theme/cinnamoroll.js"]
+additional-js = ["theme/skeleton.js", "theme/cinnamoroll.js", "theme/tab-title.js", "theme/bug.js", "theme/snowman.js"]
 
 [output.html.playground]
 runnable = false
