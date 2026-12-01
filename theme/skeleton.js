@@ -41,7 +41,7 @@
         var h = w * 281 / 498;
         // The skeleton sits ~95px down in the 281px-tall frame; line its head
         // up just under mdBook's top menu bar.
-        var bar = document.getElementById("menu-bar");
+        var bar = document.getElementById("mdbook-menu-bar") || document.getElementById("menu-bar");
         var barH = bar ? bar.getBoundingClientRect().bottom : 0;
         var top = Math.max(0, barH) - h * 95 / 281;
         var slide = w * (1 - CROSS_MS / RUN_MS);

@@ -31,8 +31,8 @@
     // viewport x for the gif's left edge, or null if neither side has room
     // (narrow window, or sidebar eating the space).
     function pickX() {
-        var main = document.querySelector("#content main") || document.querySelector("main");
-        var content = document.getElementById("content");
+        var content = document.getElementById("mdbook-content") || document.getElementById("content");
+        var main = content && content.querySelector("main");
         if (!main || !content) return null;
         var m = main.getBoundingClientRect();
         var c = content.getBoundingClientRect();
@@ -47,7 +47,7 @@
     }
 
     function pickY() {
-        var bar = document.getElementById("menu-bar");
+        var bar = document.getElementById("mdbook-menu-bar") || document.getElementById("menu-bar");
         var top = Math.max(0, bar ? bar.getBoundingClientRect().bottom : 0) + PAD;
         var bottom = window.innerHeight - PAD - SIZE;
         return bottom > top ? rand(top, bottom) : null;
