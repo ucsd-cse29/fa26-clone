@@ -46,17 +46,34 @@
         var barH = bar ? bar.getBoundingClientRect().bottom : 0;
         var top = Math.max(0, barH) - h * 95 / 281;
         var slide = w * (1 - CROSS_MS / RUN_MS);
+        // Every frame of the animation has a ~2px dark edge baked in; clip a
+        // few source pixels off each side so no black border shows.
+        var trim = 3 * w / 498;
         img.style.cssText =
             "position:fixed;left:0;top:" + top + "px;" +
             "width:" + w + "px;height:" + h + "px;max-width:none;margin:0;border:0;" +
+            "clip-path:inset(" + trim + "px);" +
             "pointer-events:none;z-index:1000;will-change:transform;";
         img.onload = function () {
-            document.body.appendChild(img);
+            // Attached to <html>, outside mdBook's page wrappers, so no
+            // transformed ancestor can stop position:fixed from pinning it.
+            document.documentElement.appendChild(img);
             img.animate(
                 [{ transform: "translateX(0)" }, { transform: "translateX(" + -slide + "px)" }],
                 { duration: CROSS_MS, easing: "linear", fill: "forwards" }
             );
-            setTimeout(function () { img.remove(); playing = false; }, CROSS_MS + 100);
+            // Belt and braces: every frame, pull it back to the same spot on
+            // screen in case scrolling still moves it.
+            var done = false;
+            (function pin() {
+                if (done) return;
+                var drift = img.getBoundingClientRect().top - top;
+                if (Math.abs(drift) > 0.5) {
+                    img.style.top = (parseFloat(img.style.top) - drift) + "px";
+                }
+                requestAnimationFrame(pin);
+            })();
+            setTimeout(function () { done = true; img.remove(); playing = false; }, CROSS_MS + 100);
         };
         img.onerror = function () { playing = false; };
         // Fresh URL each time so the one-shot animation starts from the top.
