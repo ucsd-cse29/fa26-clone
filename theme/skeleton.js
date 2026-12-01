@@ -10,7 +10,8 @@
     var LATER_CHANCE = 1 / 3000;       // ~12 min of scrolling on average
     var COOLDOWN_MS = 30 * 60 * 1000;  // no repeats for 30 min after a showing
     var ROLL_EVERY_MS = 250;
-    var ANIM_MS = 4520;                // ends after the skeleton's second run
+    var RUN_MS = 2260;                 // one right-to-left pass inside the animation
+    var CROSS_MS = 1000;               // time to cross the screen
     var KEY = "skeleton-last-seen";
 
     var root = typeof path_to_root !== "undefined" ? path_to_root : "";
@@ -26,27 +27,36 @@
     }
 
     function play() {
-        var main = document.querySelector("#mdbook-content main, .content main, main");
-        if (!main) return;
         playing = true;
         setLastSeen(Date.now());
 
-        // Placed inside the page content at the spot currently on screen, so it
-        // scrolls with the text like any other element. Transparent, no frame.
+        // Pinned to the viewport (position:fixed) so it stays on screen while
+        // the student scrolls. The animation already has the skeleton running
+        // right-to-left across its frame, one pass every RUN_MS. Sliding the
+        // whole image left at the same time speeds it up so the skeleton
+        // crosses the screen, top right to left edge, in CROSS_MS.
         var img = new Image();
         img.alt = "";
         img.setAttribute("aria-hidden", "true");
-        if (getComputedStyle(main).position === "static") main.style.position = "relative";
-        var box = main.getBoundingClientRect();
-        var w = box.width;
+        var w = window.innerWidth;
         var h = w * 281 / 498;
-        var top = window.innerHeight / 2 - box.top - h / 2;
+        // The skeleton sits ~95px down in the 281px-tall frame; line its head
+        // up just under mdBook's top menu bar.
+        var bar = document.getElementById("menu-bar");
+        var barH = bar ? bar.getBoundingClientRect().bottom : 0;
+        var top = Math.max(0, barH) - h * 95 / 281;
+        var slide = w * (1 - CROSS_MS / RUN_MS);
         img.style.cssText =
-            "position:absolute;left:0;top:" + Math.max(0, top) + "px;" +
-            "width:100%;height:auto;margin:0;border:0;pointer-events:none;z-index:1;";
+            "position:fixed;left:0;top:" + top + "px;" +
+            "width:" + w + "px;height:" + h + "px;max-width:none;margin:0;border:0;" +
+            "pointer-events:none;z-index:1000;will-change:transform;";
         img.onload = function () {
-            main.appendChild(img);
-            setTimeout(function () { img.remove(); playing = false; }, ANIM_MS);
+            document.body.appendChild(img);
+            img.animate(
+                [{ transform: "translateX(0)" }, { transform: "translateX(" + -slide + "px)" }],
+                { duration: CROSS_MS, easing: "linear", fill: "forwards" }
+            );
+            setTimeout(function () { img.remove(); playing = false; }, CROSS_MS + 100);
         };
         img.onerror = function () { playing = false; };
         // Fresh URL each time so the one-shot animation starts from the top.
